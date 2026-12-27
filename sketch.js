@@ -1,34 +1,45 @@
-// Draws the hero scribbles one after another, in page order, each once it is on screen.
+// Draws everything handwritten as it comes on screen.
 (() => {
   const root = document.documentElement;
   if (!root.classList.contains('ink-on')) return;
   if (!('IntersectionObserver' in window)) return root.classList.remove('ink-on');
 
-  const waiting = [...document.querySelectorAll('.sketch')];
-  const visible = new Set();
-  let busy = true;
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const starts = [];
 
-  const next = () => {
-    if (busy) return;
-    const i = waiting.findIndex((s) => visible.has(s));
-    if (i < 0) return;
-    const [sketch] = waiting.splice(i, 1);
-    const strokes = sketch.querySelectorAll('path');
-    busy = true;
-    strokes[strokes.length - 1].addEventListener('animationend', () => {
-      sketch.classList.add('done');
-      setTimeout(() => { busy = false; next(); }, 150);
-    });
-    sketch.classList.add('draw');
+  // One hand: draws its pieces one after another, always the first one that is on screen.
+  const hand = (waiting) => {
+    const visible = new Set();
+    let busy = true;
+
+    const next = () => {
+      if (busy) return;
+      const i = waiting.findIndex((el) => visible.has(el));
+      if (i < 0) return;
+      const [el] = waiting.splice(i, 1);
+      const moving = el.classList.contains('sketch') ? el.querySelectorAll('path') : el.children;
+      busy = true;
+      moving[moving.length - 1].addEventListener('animationend', () => {
+        el.classList.add('done');
+        setTimeout(() => { busy = false; next(); }, 80);
+      });
+      el.classList.add('draw');
+    };
+
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+      next();
+    }, { threshold: 0.5, rootMargin: '0px 0px -8% 0px' });
+    waiting.forEach((el) => seen.observe(el));
+    starts.push(() => { busy = false; next(); });
   };
 
-  const seen = new IntersectionObserver((entries) => {
-    for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-    next();
-  }, { threshold: 0.6 });
-  waiting.forEach((s) => seen.observe(s));
+  // The hero's script words come first, so the headline reads whole before it gets scribbled on.
+  hand([...all('.script.written'), ...all('.sketch')]);
+  // Numbers have their own hand, so a long scribble never holds them back.
+  hand(all('.num.written'));
 
-  // Let the headline land first. A slow font never holds the drawing back for long.
+  // Wait for the handwriting font, but never for long.
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))])
-    .then(() => setTimeout(() => { busy = false; next(); }, 600));
+    .then(() => setTimeout(() => starts.forEach((start) => start()), 300));
 })();

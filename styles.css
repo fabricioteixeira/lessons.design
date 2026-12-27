@@ -67,23 +67,33 @@ body{margin:0;background:#0f0f0f;color:#fff;container-type:inline-size}
 .share{height:calc(200*var(--u));border-radius:50%;border:0 solid #171717;background:#e95027;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font:500 calc(18*var(--u))/1 Inter,sans-serif;letter-spacing:calc(-.6*var(--u));transition:.2s}
 @media(hover:hover){.share:hover{background:#df4e28;border-width:calc(2*var(--u))}}
 
-/* Hero scribbles: sketch.js draws each .ink path like a pen stroke, then swaps in the original image.
-   Without JavaScript, or with reduced motion, the images simply show. */
+/* Everything handwritten draws itself when it comes on screen; sketch.js decides when.
+   .sketch: scribbles. Each .ink path is drawn like a pen stroke, then the original image fades in over it.
+   .written: handwritten type. It is wiped in from left to right.
+   Without JavaScript, or with reduced motion, all of it simply shows. */
 .ink{display:none}
-.ink-on .sketch:not(.done) img{opacity:0}
-.ink-on .sketch:not(.done) .ink{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ink-on .sketch img{opacity:0;transition:opacity .15s}
+.ink-on .sketch.done img{opacity:1}
+.ink-on .sketch .ink{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ink-on .sketch.done .ink{visibility:hidden;transition:visibility 0s .15s}
 .ink path{stroke-dasharray:1 2;stroke-dashoffset:1.01}
 .sketch.draw .ink path{animation:draw var(--t) cubic-bezier(.45,.1,.45,.95) var(--d) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
+.written>*{width:fit-content}
+.num.written>*{margin-left:auto}
+.ink-on .written:not(.done)>*{clip-path:polygon(-30% -60%,-30% -60%,-50% 160%,-50% 160%)}
+.ink-on .written.draw:not(.done)>*{animation:write .45s cubic-bezier(.4,.1,.5,1) forwards}
+@keyframes write{to{clip-path:polygon(-30% -60%,150% -60%,130% 160%,-50% 160%)}}
+
 @media(max-width:600px){
-.page{--u:calc(100vw/320);height:calc(26479*var(--u))}
+.page{--u:calc(100vw/320);height:calc(25901*var(--u))}
 .canvas{left:0;margin-left:0;width:calc(320*var(--u))}
 .w{left:calc(var(--mx)*var(--u));top:calc(var(--my)*var(--u));width:calc(var(--mw)*var(--u));z-index:var(--mz)}
 .pic{height:calc(var(--mh)*var(--u))}
 .m-off{display:none}
-.title{font-size:calc(62*var(--u));line-height:calc(62*var(--u));letter-spacing:calc(-5.2*var(--u))}
-.script{font-size:calc(100*var(--u));line-height:calc(80*var(--u))}
+.title{font-size:calc(35*var(--u));line-height:calc(31*var(--u));letter-spacing:calc(-2*var(--u))}
+.script{font-size:calc(54*var(--u));line-height:calc(47.2*var(--u));letter-spacing:calc(-.6*var(--u))}
 .toc{font-size:calc(22*var(--u));line-height:calc(40*var(--u));letter-spacing:calc(-1.4*var(--u))}
 .num{font-size:calc(36*var(--u))}
 .note,.note.left{text-align:right}
