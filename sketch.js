@@ -34,10 +34,9 @@
     starts.push(() => { busy = false; next(); });
   };
 
-  // The hero's script words come first, so the headline reads whole before it gets scribbled on.
-  hand([...all('.script.written'), ...all('.sketch')]);
+  hand(all('.sketch'));
   // Numbers have their own hand, so a long scribble never holds them back.
-  hand(all('.num.written'));
+  hand(all('.written'));
 
   // Wait for the handwriting font, but never for long.
   Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))])

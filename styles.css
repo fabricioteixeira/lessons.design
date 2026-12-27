@@ -69,7 +69,7 @@ body{margin:0;background:#0f0f0f;color:#fff;container-type:inline-size}
 
 /* Everything handwritten draws itself when it comes on screen; sketch.js decides when.
    .sketch: scribbles. Each .ink path is drawn like a pen stroke, then the original image fades in over it.
-   .written: handwritten type. It is wiped in from left to right.
+   .written: the numbers. They are wiped in from left to right.
    Without JavaScript, or with reduced motion, all of it simply shows. */
 .ink{display:none}
 .ink-on .sketch img{opacity:0;transition:opacity .15s}
